@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "calm-background",
+      "description": "A calming, abstract background with soft gradients of lavender and teal.",
+      "imageUrl": "https://picsum.photos/seed/calm-bg/1920/1080",
+      "imageHint": "calm abstract"
+    }
+  ]
 }
