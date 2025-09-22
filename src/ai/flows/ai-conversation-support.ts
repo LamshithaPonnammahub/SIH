@@ -39,7 +39,7 @@ export async function aiConversationSupport(input: AIConversationSupportInput): 
 
 const prompt = ai.definePrompt({
   name: 'aiConversationSupportPrompt',
-  input: {schema: AIConversationSupportInputSchema},
+  input: {schema: z.object({ message: z.string() })},
   model: 'googleai/gemini-2.5-flash',
   prompt: `You are Wellwisher AI, a mental health support chatbot for students.
   Your goal is to provide empathetic and helpful responses to student inquiries.
@@ -61,7 +61,7 @@ const aiConversationSupportFlow = ai.defineFlow(
     addChatMessage({ userId, sender: 'user', text: message });
 
     // Generate the standard AI response
-    const {text: aiResponse} = await ai.generate({prompt: (await prompt.render({input: {userId, message}}))});
+    const {text: aiResponse} = await ai.generate({prompt: prompt, input: {message}});
 
     // Add AI response to history
     addChatMessage({ userId, sender: 'ai', text: aiResponse });
