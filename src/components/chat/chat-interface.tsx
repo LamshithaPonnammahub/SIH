@@ -82,7 +82,7 @@ export function ChatInterface() {
   };
 
   return (
-    <div className="flex flex-1 flex-col rounded-lg border bg-card shadow-sm">
+    <div className="flex flex-1 flex-col rounded-lg border bg-card shadow-lg">
       <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
         <div className="space-y-6">
           {messages.map((message) => (
@@ -94,20 +94,20 @@ export function ChatInterface() {
               )}
             >
               {message.sender !== "user" && (
-                <Avatar className="h-9 w-9">
+                <Avatar className="h-9 w-9 border">
                   <AvatarImage src="/ai-avatar.png" alt="AI" />
                   <AvatarFallback>AI</AvatarFallback>
                 </Avatar>
               )}
               {message.sender === "affirmation" ? (
-                <div className="flex max-w-xs items-center gap-3 rounded-lg border-2 border-dashed border-primary bg-primary/10 p-3 text-sm text-primary-foreground">
+                <div className="flex max-w-xs items-center gap-3 rounded-lg border-2 border-dashed border-primary bg-primary/10 p-3 text-sm">
                   <Sparkles className="h-5 w-5 flex-shrink-0 text-primary" />
-                  <p className="font-medium text-primary">{message.text}</p>
+                  <p className="font-medium text-primary-darker">{message.text}</p>
                 </div>
               ) : (
                 <div
                   className={cn(
-                    "max-w-xs rounded-lg p-3 text-sm",
+                    "max-w-md rounded-lg p-3 text-sm leading-relaxed",
                     message.sender === "user"
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted"
@@ -126,7 +126,7 @@ export function ChatInterface() {
           ))}
           {isPending && (
              <div className="flex items-start gap-3 justify-start">
-               <Avatar className="h-9 w-9">
+               <Avatar className="h-9 w-9 border">
                   <AvatarImage src="/ai-avatar.png" alt="AI" />
                   <AvatarFallback>AI</AvatarFallback>
                 </Avatar>
@@ -137,7 +137,7 @@ export function ChatInterface() {
           )}
         </div>
       </ScrollArea>
-      <div className="border-t p-4">
+      <div className="border-t p-4 bg-card rounded-b-lg">
         <div className="relative">
           <Input
             value={input}
