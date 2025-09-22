@@ -42,7 +42,7 @@ const AssessRiskLevelOutputSchema = z.object({
 export type AssessRiskLevelOutput = z.infer<typeof AssessRiskLevelOutputSchema>;
 
 export async function assessRiskLevel(input: AssessRiskLevelInput): Promise<AssessRiskLevelOutput> {
-  return assessRiskLevelFlow(input);
+  return await assessRiskLevelFlow(input);
 }
 
 const prompt = ai.definePrompt({
