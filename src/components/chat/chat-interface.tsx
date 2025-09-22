@@ -3,7 +3,7 @@
 import { useState, useTransition, useRef, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { aiConversationSupport } from "@/ai/flows/ai-conversation-support";
-import { generateAffirmation } from "@/ai/flows/generate-affirmation";
+import { generateAffirmation } from "@/ai/flows/generate-affirmations";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
