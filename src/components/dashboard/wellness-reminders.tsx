@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useTransition, useEffect } from "react";
@@ -23,11 +24,12 @@ export function WellnessReminders() {
   };
 
   useEffect(() => {
-    if (!reminder) {
+    // Only fetch a reminder if there isn't one and the user is loaded.
+    if (!reminder && user?.name) {
       fetchReminder();
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reminder, user]);
+  }, [user?.name]);
 
   return (
     <Card>
