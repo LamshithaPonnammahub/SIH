@@ -228,7 +228,7 @@ export function OnboardingForm() {
                           variant={"outline"}
                           className={cn(
                             "w-full pl-3 text-left font-normal",
-                            !field.value &amp;&amp; "text-muted-foreground"
+                            !field.value && "text-muted-foreground"
                           )}
                         >
                           {field.value ? (
@@ -246,7 +246,7 @@ export function OnboardingForm() {
                         selected={field.value}
                         onSelect={field.onChange}
                         disabled={(date) =>
-                          date &gt; new Date() || date &lt; new Date("1900-01-01")
+                          date > new Date() || date < new Date("1900-01-01")
                         }
                         initialFocus
                       />
