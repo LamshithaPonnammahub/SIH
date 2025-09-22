@@ -19,41 +19,45 @@ export function AppLayout({
   const auth = useAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    // Give auth a moment to load from localStorage
-    const timer = setTimeout(() => {
-      if (!auth.isAuthenticated) {
-        router.replace("/");
-        // No need to continue, will redirect.
+    // This effect handles redirection logic based on auth and onboarding state.
+    // It waits until the auth state is no longer loading before making decisions.
+    if (auth.loading) {
+      return; // Wait until auth state is loaded from localStorage
+    }
+
+    if (!auth.isAuthenticated) {
+      // If user is not authenticated, they should be on the login page.
+      // The login/signup pages don't use AppLayout, but this is a safeguard.
+      router.replace("/");
+      return;
+    }
+
+    if (auth.onboardingComplete) {
+      // If onboarding is complete, but they are trying to access the onboarding page,
+      // redirect them to the dashboard.
+      if (pathname === "/onboarding") {
+        router.replace("/dashboard");
         return;
       }
-
-      if (auth.onboardingComplete) {
-        // If onboarding is done, but they are on the onboarding page, send them to dashboard
-        if (pathname === "/onboarding") {
-          router.replace("/dashboard");
-          return;
-        }
-      } else {
-        // If onboarding is NOT done, they MUST be on the onboarding page.
-        if (pathname !== "/onboarding") {
-          router.replace("/onboarding");
-          return;
-        }
+    } else {
+      // If onboarding is NOT complete, they MUST be on the onboarding page.
+      // Redirect them if they try to access any other page.
+      if (pathname !== "/onboarding") {
+        router.replace("/onboarding");
+        return;
       }
-      
-      // If we've reached here, the user is authenticated and on the correct page.
-      setIsCheckingAuth(false);
-      
-    }, 100); // A small delay to ensure auth state is initialized
+    }
+    
+    // If all checks pass, the user is authorized to see the current page.
+    // We can now show the page content.
+    setIsReady(true);
 
-    return () => clearTimeout(timer);
+  }, [auth.isAuthenticated, auth.onboardingComplete, auth.loading, router, pathname]);
 
-  }, [auth.isAuthenticated, auth.onboardingComplete, router, pathname]);
-
-  if (isCheckingAuth) {
+  if (!isReady || auth.loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
         <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />

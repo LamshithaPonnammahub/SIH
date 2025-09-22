@@ -11,6 +11,7 @@ export type AuthContextType = {
   isAuthenticated: boolean;
   onboardingComplete: boolean;
   user: User | null;
+  loading: boolean;
   login: (user: User) => void;
   logout: () => void;
   completeOnboarding: () => void;
@@ -65,6 +66,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     isAuthenticated,
     onboardingComplete,
     user,
+    loading,
     login,
     logout,
     completeOnboarding,
