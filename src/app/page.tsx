@@ -21,19 +21,22 @@ import { Chrome } from "lucide-react";
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("jane.doe@example.com");
+  const [password, setPassword] = useState("password");
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     // In a real app, you'd validate credentials against a server
+    // For this demo, we'll derive a name from the email.
     if (email && password) {
-      login({ name: "Jane Doe", email });
+      const name = email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+      login({ name: name, email });
       router.push("/dashboard");
     }
   };
 
   const handleGoogleLogin = () => {
+    // In a real app, this would use a Google sign-in flow
     login({ name: "Jane Doe", email: "jane.doe@google.com" });
     router.push("/dashboard");
   };

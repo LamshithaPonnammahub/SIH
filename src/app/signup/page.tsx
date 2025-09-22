@@ -34,6 +34,7 @@ export default function SignupPage() {
   };
   
   const handleGoogleSignup = () => {
+    // In a real app, this would use a Google sign-in flow and get the user's name
     login({ name: "Jane Doe", email: "jane.doe@google.com" });
     router.push("/onboarding");
   };
