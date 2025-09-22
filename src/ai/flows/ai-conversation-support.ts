@@ -18,6 +18,9 @@ export type AIConversationSupportInput = z.infer<typeof AIConversationSupportInp
 
 const AIConversationSupportOutputSchema = z.object({
   response: z.string().describe('The response from the AI assistant.'),
+  crisisDetected: z
+    .boolean()
+    .describe('Whether the user message indicates a crisis or emergency situation.'),
 });
 export type AIConversationSupportOutput = z.infer<typeof AIConversationSupportOutputSchema>;
 
@@ -34,6 +37,9 @@ const prompt = ai.definePrompt({
   Your goal is to provide empathetic and helpful responses to student inquiries.
   Maintain a supportive and encouraging tone.
 
+  Analyze the user's message for signs of a crisis or emergency. This includes expressions of self-harm, severe panic attacks, immediate danger, or urgent distress.
+  If a crisis is detected, set the 'crisisDetected' flag to true. Otherwise, set it to false.
+  
   User message: {{{message}}}`,
 });
 
