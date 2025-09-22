@@ -13,11 +13,10 @@ export function WellnessReminders() {
   const [isPending, startTransition] = useTransition();
 
   const fetchReminder = () => {
+    if (!user) return;
     startTransition(async () => {
       const result = await generateWellnessReminder({
-        studentName: user?.name || "student",
-        mood: "feeling a bit stressed", // This could be dynamic in a real app
-        recentActivity: "studying for exams", // This too
+        studentName: user.name,
       });
       setReminder(result.reminder);
     });
@@ -28,7 +27,7 @@ export function WellnessReminders() {
       fetchReminder();
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reminder]);
+  }, [reminder, user]);
 
   return (
     <Card>

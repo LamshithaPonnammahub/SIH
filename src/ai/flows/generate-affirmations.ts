@@ -40,7 +40,7 @@ const prompt = ai.definePrompt({
   prompt: `You are a compassionate AI assistant designed to provide personalized affirmations to students based on their needs.
 
   Analyze the following user input:
-  {{userInput}}
+  {{{userInput}}}
 
   If the user expresses feelings of sadness, anxiety, stress, or self-doubt, generate a brief, encouraging affirmation that addresses their specific concerns.
   If the user input does not indicate a need for affirmation, respond with an empty string.

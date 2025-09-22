@@ -12,17 +12,17 @@ import {z} from 'genkit';
 
 const WellnessReminderInputSchema = z.object({
   studentName: z.string().describe('The name of the student.'),
-  mood: z.string().describe('The current mood of the student.'),
-  recentActivity: z
-    .string()
-    .describe('A description of the students recent activity.'),
 });
 export type WellnessReminderInput = z.infer<typeof WellnessReminderInputSchema>;
 
 const WellnessReminderOutputSchema = z.object({
-  reminder: z.string().describe('A personalized wellness reminder for the student.'),
+  reminder: z
+    .string()
+    .describe('A personalized wellness reminder for the student.'),
 });
-export type WellnessReminderOutput = z.infer<typeof WellnessReminderOutputSchema>;
+export type WellnessReminderOutput = z.infer<
+  typeof WellnessReminderOutputSchema
+>;
 
 export async function generateWellnessReminder(
   input: WellnessReminderInput
@@ -35,13 +35,18 @@ const prompt = ai.definePrompt({
   input: {schema: WellnessReminderInputSchema},
   output: {schema: WellnessReminderOutputSchema},
   model: 'googleai/gemini-2.5-flash',
-  prompt: `You are a personalized wellness assistant. Generate a short, encouraging wellness reminder for the student based on their current mood, recent activity and name. 
+  prompt: `You are a personalized wellness assistant. Your goal is to generate a unique, short, and encouraging motivational thought for a student.
 
-Student Name: {{{studentName}}}
-Current Mood: {{{mood}}}
-Recent Activity: {{{recentActivity}}}
+Address the student by their name: {{{studentName}}}.
 
-Reminder:`,
+Generate a random, uplifting, and thoughtful message. The message should be concise and easy to read. Avoid generic advice. Instead, focus on themes of self-compassion, mindfulness, resilience, and personal growth.
+
+Here are some examples of the tone and style, but do not repeat them:
+- "Hey {{{studentName}}}, remember that progress isn't always linear. Be proud of how far you've come today."
+- "Hi {{{studentName}}}, just a thought: Your worth isn't measured by your productivity. It's okay to just be."
+- "{{{studentName}}}, you're navigating a busy time. Don't forget to pause and take a single, deep breath. You've got this."
+
+Now, generate a new, random motivational thought for {{{studentName}}}.`,
 });
 
 const generateWellnessReminderFlow = ai.defineFlow(

@@ -79,15 +79,6 @@ export function ChatInterface() {
       };
       setMessages((prev) => [...prev, aiMessage]);
 
-      if (aiResult.crisisDetected) {
-        setIsCrisisAlertOpen(true);
-      }
-      
-      console.log('Risk Assessment:', {
-        level: aiResult.riskLevel,
-        followUp: aiResult.followUpInDays
-      });
-
       // Check for affirmation
       const affirmationResult = await generateAffirmation({ userInput: currentInput });
       if (affirmationResult.affirmation) {

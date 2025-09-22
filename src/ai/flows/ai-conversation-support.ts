@@ -11,7 +11,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import {assessRiskLevel, RiskLevel} from './assess-risk-level';
 import {getChatHistory, addChatMessage, ChatMessage} from '@/services/chat-history-service';
 
 const AIConversationSupportInputSchema = z.object({
@@ -22,14 +21,6 @@ export type AIConversationSupportInput = z.infer<typeof AIConversationSupportInp
 
 const AIConversationSupportOutputSchema = z.object({
   response: z.string().describe('The response from the AI assistant.'),
-  crisisDetected: z
-    .boolean()
-    .describe('Whether the user message indicates a crisis or emergency situation.'),
-  riskLevel: z.nativeEnum(RiskLevel).describe('The assessed risk level.'),
-  followUpInDays: z
-    .number()
-    .optional()
-    .describe('The suggested number of days for a follow-up.'),
 });
 export type AIConversationSupportOutput = z.infer<typeof AIConversationSupportOutputSchema>;
 
@@ -66,18 +57,8 @@ const aiConversationSupportFlow = ai.defineFlow(
     // Add AI response to history
     addChatMessage({ userId, sender: 'ai', text: aiResponse });
 
-    // Assess the risk based on the full conversation history
-    const history = getChatHistory(userId);
-    const riskAssessment = await assessRiskLevel({ conversationHistory: history });
-
-    // A "critical" risk level from our assessment flow triggers the crisis alert
-    const crisisDetected = riskAssessment.riskLevel === RiskLevel.Critical;
-
     return {
       response: aiResponse,
-      crisisDetected,
-      riskLevel: riskAssessment.riskLevel,
-      followUpInDays: riskAssessment.followUpInDays,
     };
   }
 );
