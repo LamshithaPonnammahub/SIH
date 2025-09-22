@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -35,7 +36,7 @@ export default function SignupPage() {
   
   const handleGoogleSignup = () => {
     // In a real app, this would use a Google sign-in flow and get the user's name
-    login({ name: "Jane Doe", email: "jane.doe@google.com" });
+    login({ name: "Googler", email: "googler@google.com" });
     router.push("/onboarding");
   };
 

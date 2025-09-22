@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -21,7 +22,7 @@ import { Chrome } from "lucide-react";
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
-  const [email, setEmail] = useState("jane.doe@example.com");
+  const [email, setEmail] = useState("student@example.com");
   const [password, setPassword] = useState("password");
 
   const handleLogin = (e: React.FormEvent) => {
@@ -37,7 +38,7 @@ export default function LoginPage() {
 
   const handleGoogleLogin = () => {
     // In a real app, this would use a Google sign-in flow
-    login({ name: "Jane Doe", email: "jane.doe@google.com" });
+    login({ name: "Googler", email: "googler@google.com" });
     router.push("/dashboard");
   };
 
