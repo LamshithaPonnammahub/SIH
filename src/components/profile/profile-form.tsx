@@ -15,13 +15,30 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Checkbox } from "../ui/checkbox";
+
+const goals = [
+  { id: "stress", label: "Manage Stress" },
+  { id: "anxiety", label: "Reduce Anxiety" },
+  { id: "mood", label: "Improve Mood" },
+  { id: "habits", label: "Build Healthy Habits" },
+  { id: "support", label: "Find Support" },
+  { id: "other", label: "Other" },
+];
 
 const profileFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
   email: z.string().email(),
+  major: z.string().min(2, "Major must be at least 2 characters."),
+  yearOfStudy: z.enum(["Freshman", "Sophomore", "Junior", "Senior", "Graduate"]),
+  livingSituation: z.enum(["On-Campus", "Off-Campus"]),
+  mainGoals: z.array(z.string()).refine((value) => value.some((item) => item), {
+    message: "You have to select at least one goal.",
+  }),
   emergencyContactName: z.string().min(2, "Name must be at least 2 characters."),
   emergencyContactPhone: z.string().regex(/^\+?[1-9]\d{1,14}$/, "Please enter a valid phone number."),
   enableFingerprint: z.boolean().default(false),
@@ -39,6 +56,10 @@ export function ProfileForm() {
       name: user?.name || "",
       email: user?.email || "",
       // In a real app, these would be fetched from the user's profile data
+      major: "Computer Science",
+      yearOfStudy: "Junior",
+      livingSituation: "On-Campus",
+      mainGoals: ["stress", "habits"],
       emergencyContactName: "Mom",
       emergencyContactPhone: "+19876543210",
       enableFingerprint: true,
@@ -95,7 +116,121 @@ export function ProfileForm() {
           </CardContent>
 
           <CardHeader>
-            <CardTitle>Emergency Settings</CardTitle>
+            <CardTitle>Personal Details</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="major"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Major</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Psychology" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="yearOfStudy"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Year of Study</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select your year" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="Freshman">Freshman</SelectItem>
+                        <SelectItem value="Sophomore">Sophomore</SelectItem>
+                        <SelectItem value="Junior">Junior</SelectItem>
+                        <SelectItem value="Senior">Senior</SelectItem>
+                        <SelectItem value="Graduate">Graduate</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <FormField
+              control={form.control}
+              name="livingSituation"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Living Situation</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select your living situation" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="On-Campus">On-Campus (Dorm, University Apartments)</SelectItem>
+                      <SelectItem value="Off-Campus">Off-Campus (Apartment, House)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+                control={form.control}
+                name="mainGoals"
+                render={() => (
+                  <FormItem>
+                    <div className="mb-4">
+                      <FormLabel className="text-base">What are your main goals?</FormLabel>
+                      <FormDescription>
+                        Select what you hope to achieve with Wellwisher AI.
+                      </FormDescription>
+                    </div>
+                    {goals.map((item) => (
+                      <FormField
+                        key={item.id}
+                        control={form.control}
+                        name="mainGoals"
+                        render={({ field }) => {
+                          return (
+                            <FormItem
+                              key={item.id}
+                              className="flex flex-row items-start space-x-3 space-y-0"
+                            >
+                              <FormControl>
+                                <Checkbox
+                                  checked={field.value?.includes(item.id)}
+                                  onCheckedChange={(checked) => {
+                                    return checked
+                                      ? field.onChange([...(field.value || []), item.id])
+                                      : field.onChange(
+                                          field.value?.filter(
+                                            (value) => value !== item.id
+                                          )
+                                        );
+                                  }}
+                                />
+                              </FormControl>
+                              <FormLabel className="font-normal">
+                                {item.label}
+                              </FormLabel>
+                            </FormItem>
+                          );
+                        }}
+                      />
+                    ))}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+          </CardContent>
+
+          <CardHeader>
+            <CardTitle>Emergency & Security</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             <FormField
