@@ -4,7 +4,7 @@ import { AuthProvider } from '@/lib/auth';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'WellTrack AI',
+  title: 'Wellwisher AI',
   description: 'A digital mental health and psychological support system for students.',
 };
 

@@ -39,7 +39,7 @@ export function AppHeader() {
         <Link href="/dashboard" className="flex items-center gap-2">
           <Logo className="h-8 w-8" />
           <span className="hidden font-headline text-lg font-bold sm:inline-block">
-            WellTrack AI
+            Wellwisher AI
           </span>
         </Link>
         <div className="flex items-center gap-4">

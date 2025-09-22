@@ -7,7 +7,7 @@ export default function OnboardingPage() {
       <div className="mx-auto max-w-2xl">
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold font-headline tracking-tight">
-            Welcome to WellTrack AI
+            Welcome to Wellwisher AI
           </h1>
           <p className="text-muted-foreground">
             Let&apos;s set up your profile to personalize your experience.
