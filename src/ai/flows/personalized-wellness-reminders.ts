@@ -34,6 +34,7 @@ const prompt = ai.definePrompt({
   name: 'wellnessReminderPrompt',
   input: {schema: WellnessReminderInputSchema},
   output: {schema: WellnessReminderOutputSchema},
+  model: 'googleai/gemini-2.5-flash',
   prompt: `You are a personalized wellness assistant. Generate a short, encouraging wellness reminder for the student based on their current mood, recent activity and name. 
 
 Student Name: {{{studentName}}}

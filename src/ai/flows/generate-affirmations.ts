@@ -24,7 +24,7 @@ export type GenerateAffirmationInput = z.infer<typeof GenerateAffirmationInputSc
 const GenerateAffirmationOutputSchema = z.object({
   affirmation: z
     .string()
-    .describe('A personalized affirmation to improve the user\u2019s mood.'),
+    .describe('A personalized affirmation to improve the user’s mood.'),
 });
 export type GenerateAffirmationOutput = z.infer<typeof GenerateAffirmationOutputSchema>;
 
@@ -36,6 +36,7 @@ const prompt = ai.definePrompt({
   name: 'generateAffirmationPrompt',
   input: {schema: GenerateAffirmationInputSchema},
   output: {schema: GenerateAffirmationOutputSchema},
+  model: 'googleai/gemini-2.5-flash',
   prompt: `You are a compassionate AI assistant designed to provide personalized affirmations to students based on their needs.
 
   Analyze the following user input:
@@ -59,4 +60,3 @@ const generateAffirmationFlow = ai.defineFlow(
     return output!;
   }
 );
-

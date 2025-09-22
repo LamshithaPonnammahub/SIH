@@ -3,9 +3,9 @@
 /**
  * @fileOverview This file defines a Genkit flow for AI-powered conversational support.
  *
- * - aiConversationSupport: A function that handles the conversation with the AI assistant.
- * - AIConversationSupportInput: The input type for the aiConversationSupport function.
- * - AIConversationSupportOutput: The return type for the aiConversationSupport function.
+ * - aiConversationSupport - A function that handles the conversation with the AI assistant.
+ * - AIConversationSupportInput - The input type for the aiConversationSupport function.
+ * - AIConversationSupportOutput - The return type for the aiConversationSupport function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -29,6 +29,7 @@ const prompt = ai.definePrompt({
   name: 'aiConversationSupportPrompt',
   input: {schema: AIConversationSupportInputSchema},
   output: {schema: AIConversationSupportOutputSchema},
+  model: 'googleai/gemini-2.5-flash',
   prompt: `You are Wellwisher AI, a mental health support chatbot for students.
   Your goal is to provide empathetic and helpful responses to student inquiries.
   Maintain a supportive and encouraging tone.
