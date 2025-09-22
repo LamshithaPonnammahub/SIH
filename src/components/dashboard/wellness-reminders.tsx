@@ -24,9 +24,11 @@ export function WellnessReminders() {
   };
 
   useEffect(() => {
-    fetchReminder();
+    if (!reminder) {
+      fetchReminder();
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [reminder]);
 
   return (
     <Card>
