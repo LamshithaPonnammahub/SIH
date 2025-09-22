@@ -1,0 +1,20 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_f_1_2)">
+<path d="M100,200 C300,100 500,400 700,300 S900,100 1100,200 S1300,400 1500,300 S1700,100 1900,200 L1900,900 C1700,1000 1500,700 1300,800 S1100,1000 900,900 S700,1000 500,800 S300,1000 100,900 Z" fill="hsl(250 80% 96% / 0.5)"/>
+</g>
+<g filter="url(#filter1_f_1_2)">
+<path d="M100,800 C300,900 500,600 700,700 S900,900 1100,800 S1300,600 1500,700 S1700,900 1900,800 L1900,200 C1700,100 1500,400 1300,300 S1100,100 900,200 S700,100 500,300 S300,100 100,200 Z" fill="hsl(195 35% 56% / 0.5)"/>
+</g>
+<defs>
+<filter id="filter0_f_1_2" x="-400" y="-400" width="2800" height="1800" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="200" result="effect1_foregroundBlur_1_2"/>
+</filter>
+<filter id="filter1_f_1_2" x="-400" y="-400" width="2800" height="1800" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="200" result="effect1_foregroundBlur_1_2"/>
+</filter>
+</defs>
+</svg>
