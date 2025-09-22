@@ -41,18 +41,9 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-background p-4 overflow-hidden">
-      <div 
-        className="absolute inset-0 z-0 opacity-10"
-        style={{
-          backgroundImage: "url('/calm-bg.svg')",
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-        }}
-      />
+    <div className="relative flex min-h-screen items-center justify-center bg-background p-4 overflow-hidden aurora-bg">
       <div className="w-full max-w-md z-10">
-        <Card className="shadow-2xl bg-gradient-to-br from-card to-primary/10 backdrop-blur-sm">
+        <Card className="shadow-2xl bg-card/60 backdrop-blur-lg border-white/10">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4">
               <Logo />
