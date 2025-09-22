@@ -61,8 +61,8 @@ const aiConversationSupportFlow = ai.defineFlow(
     addChatMessage({ userId, sender: 'user', text: message });
 
     // Generate the standard AI response
-    const {output: promptOutput} = await prompt({userId, message});
-    const aiResponse = promptOutput!.response;
+    const {output} = await prompt({userId, message});
+    const aiResponse = output!.response;
 
     // Add AI response to history
     addChatMessage({ userId, sender: 'ai', text: aiResponse });
