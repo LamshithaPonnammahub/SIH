@@ -11,6 +11,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { Loader2, Send, Sparkles } from "lucide-react";
 import { CrisisAlertDialog } from "../crisis-alert-dialog";
+import { clearChatHistory } from "@/services/chat-history-service";
 
 interface Message {
   id: number;
@@ -33,6 +34,13 @@ export function ChatInterface() {
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Clear chat history when the component mounts for a fresh start
+    if (user?.email) {
+      clearChatHistory(user.email);
+    }
+  }, [user?.email]);
+
+  useEffect(() => {
     if (scrollAreaRef.current) {
       scrollAreaRef.current.scrollTo({
         top: scrollAreaRef.current.scrollHeight,
@@ -49,7 +57,7 @@ export function ChatInterface() {
   };
 
   const handleSend = () => {
-    if (input.trim() === "") return;
+    if (input.trim() === "" || !user) return;
 
     const userMessage: Message = {
       id: Date.now(),
@@ -62,7 +70,7 @@ export function ChatInterface() {
 
     startTransition(async () => {
       // Get AI response
-      const aiResult = await aiConversationSupport({ message: currentInput });
+      const aiResult = await aiConversationSupport({ message: currentInput, userId: user.email });
       const aiMessage: Message = {
         id: Date.now() + 1,
         text: aiResult.response,
@@ -73,6 +81,11 @@ export function ChatInterface() {
       if (aiResult.crisisDetected) {
         setIsCrisisAlertOpen(true);
       }
+      
+      console.log('Risk Assessment:', {
+        level: aiResult.riskLevel,
+        followUp: aiResult.followUpInDays
+      });
 
       // Check for affirmation
       const affirmationResult = await generateAffirmation({ userInput: currentInput });
