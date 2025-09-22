@@ -41,15 +41,24 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <div className="w-full max-w-md">
-        <Card className="shadow-lg">
+    <div className="relative flex min-h-screen items-center justify-center bg-background p-4 overflow-hidden">
+      <div 
+        className="absolute inset-0 z-0 opacity-10"
+        style={{
+          backgroundImage: "url('/calm-bg.svg')",
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+        }}
+      />
+      <div className="w-full max-w-md z-10">
+        <Card className="shadow-2xl bg-gradient-to-br from-card to-primary/10 backdrop-blur-sm">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4">
               <Logo />
             </div>
-            <CardTitle className="font-headline text-3xl">Create an Account</CardTitle>
-            <CardDescription>
+            <CardTitle className="font-headline text-3xl text-foreground">Create an Account</CardTitle>
+            <CardDescription className="text-muted-foreground">
               Start your journey towards mental wellness today.
             </CardDescription>
           </CardHeader>
@@ -64,6 +73,7 @@ export default function SignupPage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  className="bg-background/80"
                 />
               </div>
               <div className="space-y-2">
@@ -75,6 +85,7 @@ export default function SignupPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  className="bg-background/80"
                 />
               </div>
               <div className="space-y-2">
@@ -85,9 +96,10 @@ export default function SignupPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  className="bg-background/80"
                 />
               </div>
-              <Button type="submit" className="w-full">
+              <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
                 Create Account
               </Button>
             </form>
@@ -96,7 +108,7 @@ export default function SignupPage() {
                 <span className="w-full border-t" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-card px-2 text-muted-foreground">
+                <span className="bg-card/0 px-2 text-muted-foreground backdrop-blur-sm">
                   Or sign up with
                 </span>
               </div>
@@ -107,9 +119,9 @@ export default function SignupPage() {
             </Button>
           </CardContent>
           <CardFooter className="flex justify-center text-sm">
-            <p>
+            <p className="text-muted-foreground">
               Already have an account?{" "}
-              <Link href="/" className="font-medium text-primary hover:underline">
+              <Link href="/" className="font-medium text-accent hover:underline">
                 Sign in
               </Link>
             </p>
@@ -119,4 +131,3 @@ export default function SignupPage() {
     </div>
   );
 }
-

@@ -43,15 +43,24 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <div className="w-full max-w-md">
-        <Card className="shadow-lg">
+    <div className="relative flex min-h-screen items-center justify-center bg-background p-4 overflow-hidden">
+      <div 
+        className="absolute inset-0 z-0 opacity-10"
+        style={{
+          backgroundImage: "url('/calm-bg.svg')",
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+        }}
+      />
+      <div className="w-full max-w-md z-10">
+        <Card className="shadow-2xl bg-gradient-to-br from-card to-primary/10 backdrop-blur-sm">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4">
               <Logo />
             </div>
-            <CardTitle className="font-headline text-3xl">Welcome Back</CardTitle>
-            <CardDescription>
+            <CardTitle className="font-headline text-3xl text-foreground">Welcome Back</CardTitle>
+            <CardDescription className="text-muted-foreground">
               Sign in to continue your wellness journey.
             </CardDescription>
           </CardHeader>
@@ -66,6 +75,7 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  className="bg-background/80"
                 />
               </div>
               <div className="space-y-2">
@@ -76,9 +86,10 @@ export default function LoginPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  className="bg-background/80"
                 />
               </div>
-              <Button type="submit" className="w-full">
+              <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
                 Sign In
               </Button>
             </form>
@@ -87,7 +98,7 @@ export default function LoginPage() {
                 <span className="w-full border-t" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-card px-2 text-muted-foreground">
+                <span className="bg-card/0 px-2 text-muted-foreground backdrop-blur-sm">
                   Or continue with
                 </span>
               </div>
@@ -98,9 +109,9 @@ export default function LoginPage() {
             </Button>
           </CardContent>
           <CardFooter className="flex justify-center text-sm">
-            <p>
+            <p className="text-muted-foreground">
               Don&apos;t have an account?{" "}
-              <Link href="/signup" className="font-medium text-primary hover:underline">
+              <Link href="/signup" className="font-medium text-accent hover:underline">
                 Sign up
               </Link>
             </p>
