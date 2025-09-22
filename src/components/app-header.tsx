@@ -17,6 +17,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Logo } from "./logo";
 import { PanicAlert } from "./panic-alert";
+import { ThemeToggle } from "./theme-toggle";
 
 export function AppHeader() {
   const { user, logout } = useAuth();
@@ -45,6 +46,7 @@ export function AppHeader() {
         </Link>
         <div className="flex items-center gap-4">
           <PanicAlert />
+          <ThemeToggle />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-10 w-10 rounded-full">
