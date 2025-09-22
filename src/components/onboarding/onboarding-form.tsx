@@ -147,7 +147,7 @@ export function OnboardingForm() {
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select your living situation" />
-                        </Trigger>
+                        </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="On-Campus">On-Campus (Dorm, University Apartments)</SelectItem>
@@ -211,7 +211,7 @@ export function OnboardingForm() {
           </CardContent>
 
           <CardHeader>
-            <CardTitle>Personal & Emergency Details</CardTitle>
+            <CardTitle>Personal &amp; Emergency Details</CardTitle>
             <CardDescription>This information is kept confidential and is crucial for support during a crisis.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -228,7 +228,7 @@ export function OnboardingForm() {
                           variant={"outline"}
                           className={cn(
                             "w-full pl-3 text-left font-normal",
-                            !field.value && "text-muted-foreground"
+                            !field.value &amp;&amp; "text-muted-foreground"
                           )}
                         >
                           {field.value ? (
@@ -246,7 +246,7 @@ export function OnboardingForm() {
                         selected={field.value}
                         onSelect={field.onChange}
                         disabled={(date) =>
-                          date > new Date() || date < new Date("1900-01-01")
+                          date &gt; new Date() || date &lt; new Date("1900-01-01")
                         }
                         initialFocus
                       />
@@ -354,3 +354,5 @@ export function OnboardingForm() {
     </Card>
   );
 }
+
+    
