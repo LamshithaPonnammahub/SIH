@@ -36,11 +36,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           setUser(parsedUser);
           setIsAuthenticated(true);
 
-          // Check onboarding status from Firestore
-          const userProfile = await getUserProfile(parsedUser.email);
-          if (userProfile?.major) { // 'major' is a good indicator of a completed profile
-            setOnboardingComplete(true);
-            localStorage.setItem('welltrack-onboarding', JSON.stringify(true));
+          try {
+            // Check onboarding status from Firestore
+            const userProfile = await getUserProfile(parsedUser.email);
+            if (userProfile?.major) { // 'major' is a good indicator of a completed profile
+              setOnboardingComplete(true);
+              localStorage.setItem('welltrack-onboarding', JSON.stringify(true));
+            }
+          } catch (firestoreError) {
+            console.warn("Could not connect to Firestore to check onboarding status. Assuming not complete.", firestoreError);
+            setOnboardingComplete(false);
           }
         }
       } catch (error) {
@@ -59,11 +64,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // Use email as the UID for simplicity in this demo
     const uid = userData.email;
     
-    // Check if user profile exists in Firestore
-    let userProfile = await getUserProfile(uid);
-    if (!userProfile) {
-      // If not, create a new profile
-      await createUserProfile(uid, { email: userData.email, name: userData.name });
+    try {
+      // Check if user profile exists in Firestore
+      let userProfile = await getUserProfile(uid);
+      if (!userProfile) {
+        // If not, create a new profile
+        await createUserProfile(uid, { email: userData.email, name: userData.name });
+      }
+    } catch (firestoreError) {
+      console.warn("Could not connect to Firestore to create/check user profile.", firestoreError);
     }
 
     localStorage.setItem('welltrack-user', JSON.stringify(userData));

@@ -34,23 +34,33 @@ export function ChatInterface() {
     const loadHistory = async () => {
       if (user?.email) {
         setIsLoadingHistory(true);
-        const history = await getChatHistory(user.email);
-        const formattedHistory = history.map((msg, index) => ({
-          id: msg.timestamp.toString() + index,
-          text: msg.text,
-          sender: msg.sender,
-        }));
+        try {
+          const history = await getChatHistory(user.email);
+          const formattedHistory = history.map((msg, index) => ({
+            id: msg.timestamp.toString() + index,
+            text: msg.text,
+            sender: msg.sender,
+          }));
 
-        if (formattedHistory.length === 0) {
-          setMessages([{
+          if (formattedHistory.length === 0) {
+            setMessages([{
+              id: "initial-message",
+              text: "Hello! I'm Wellwisher AI. I'm here to listen and support you. What's on your mind?",
+              sender: "ai",
+            }]);
+          } else {
+            setMessages(formattedHistory);
+          }
+        } catch (error) {
+          console.warn("Could not load chat history from Firestore. Starting fresh.", error);
+           setMessages([{
             id: "initial-message",
             text: "Hello! I'm Wellwisher AI. I'm here to listen and support you. What's on your mind?",
             sender: "ai",
           }]);
-        } else {
-          setMessages(formattedHistory);
+        } finally {
+          setIsLoadingHistory(false);
         }
-        setIsLoadingHistory(false);
       }
     };
     loadHistory();
@@ -85,8 +95,12 @@ export function ChatInterface() {
     setInput("");
 
     startTransition(async () => {
-      // Save user message to DB
-      await addChatMessage({ userId: user.email, sender: 'user', text: currentInput });
+      try {
+        // Save user message to DB
+        await addChatMessage({ userId: user.email, sender: 'user', text: currentInput });
+      } catch (error) {
+        console.warn("Could not save message to Firestore.", error);
+      }
       
       // Get AI response
       const aiResult = await aiConversationSupport({ message: currentInput, userId: user.email });
@@ -96,7 +110,12 @@ export function ChatInterface() {
         sender: "ai",
       };
       setMessages((prev) => [...prev, aiMessage]);
-      await addChatMessage({ userId: user.email, sender: 'ai', text: aiResult.response });
+      
+      try {
+        await addChatMessage({ userId: user.email, sender: 'ai', text: aiResult.response });
+      } catch (error) {
+        console.warn("Could not save AI response to Firestore.", error);
+      }
 
       // Check for affirmation
       const affirmationResult = await generateAffirmation({ userInput: currentInput });
