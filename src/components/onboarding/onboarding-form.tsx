@@ -28,6 +28,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { Textarea } from "../ui/textarea";
+import { updateUserProfile } from "@/services/user-service";
 
 const goals = [
   { id: "stress", label: "Manage Stress" },
@@ -63,7 +64,7 @@ type OnboardingFormValues = z.infer<typeof onboardingFormSchema>;
 
 export function OnboardingForm() {
   const router = useRouter();
-  const { completeOnboarding } = useAuth();
+  const { user, completeOnboarding } = useAuth();
   const { toast } = useToast();
 
   const form = useForm<OnboardingFormValues>({
@@ -79,14 +80,32 @@ export function OnboardingForm() {
     },
   });
 
-  function onSubmit(data: OnboardingFormValues) {
-    console.log("Onboarding data:", data);
-    toast({
-      title: "Profile setup complete!",
-      description: "You're all set to begin your wellness journey.",
-    });
-    completeOnboarding();
-    router.push("/dashboard");
+  async function onSubmit(data: OnboardingFormValues) {
+    if (!user) {
+      toast({
+        title: "Error",
+        description: "You must be logged in to complete onboarding.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    try {
+      await updateUserProfile(user.email, data);
+      toast({
+        title: "Profile setup complete!",
+        description: "You're all set to begin your wellness journey.",
+      });
+      completeOnboarding();
+      router.push("/dashboard");
+    } catch (error) {
+      console.error("Failed to update profile:", error);
+      toast({
+        title: "Update Failed",
+        description: "Could not save your profile. Please try again.",
+        variant: "destructive",
+      });
+    }
   }
 
   return (
@@ -345,8 +364,8 @@ export function OnboardingForm() {
             </div>
           </CardContent>
           <CardFooter>
-            <Button type="submit" className="w-full">
-              Complete Setup
+            <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+              {form.formState.isSubmitting ? "Saving..." : "Complete Setup"}
             </Button>
           </CardFooter>
         </form>

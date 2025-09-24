@@ -12,33 +12,48 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { Loader2, Send, Sparkles } from "lucide-react";
 import { CrisisAlertDialog } from "../crisis-alert-dialog";
-import { clearChatHistory } from "@/services/chat-history-service";
+import { clearChatHistory, getChatHistory, addChatMessage, ChatMessage } from "@/services/chat-history-service";
+import { Timestamp } from "firebase/firestore";
 
-interface Message {
-  id: number;
+interface DisplayMessage {
+  id: string;
   text: string;
   sender: "user" | "ai" | "affirmation";
 }
 
 export function ChatInterface() {
   const { user } = useAuth();
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 1,
-      text: "Hello! I'm Wellwisher AI. I'm here to listen and support you. What's on your mind?",
-      sender: "ai",
-    },
-  ]);
+  const [messages, setMessages] = useState<DisplayMessage[]>([]);
   const [input, setInput] = useState("");
   const [isCrisisAlertOpen, setIsCrisisAlertOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [isLoadingHistory, setIsLoadingHistory] = useState(true);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Clear chat history when the component mounts for a fresh start
-    if (user?.email) {
-      clearChatHistory(user.email);
-    }
+    const loadHistory = async () => {
+      if (user?.email) {
+        setIsLoadingHistory(true);
+        const history = await getChatHistory(user.email);
+        const formattedHistory = history.map((msg, index) => ({
+          id: msg.timestamp.toString() + index,
+          text: msg.text,
+          sender: msg.sender,
+        }));
+
+        if (formattedHistory.length === 0) {
+          setMessages([{
+            id: "initial-message",
+            text: "Hello! I'm Wellwisher AI. I'm here to listen and support you. What's on your mind?",
+            sender: "ai",
+          }]);
+        } else {
+          setMessages(formattedHistory);
+        }
+        setIsLoadingHistory(false);
+      }
+    };
+    loadHistory();
   }, [user?.email]);
 
   useEffect(() => {
@@ -60,8 +75,8 @@ export function ChatInterface() {
   const handleSend = () => {
     if (input.trim() === "" || !user) return;
 
-    const userMessage: Message = {
-      id: Date.now(),
+    const userMessage: DisplayMessage = {
+      id: new Date().toISOString(),
       text: input,
       sender: "user",
     };
@@ -70,23 +85,28 @@ export function ChatInterface() {
     setInput("");
 
     startTransition(async () => {
+      // Save user message to DB
+      await addChatMessage({ userId: user.email, sender: 'user', text: currentInput });
+      
       // Get AI response
       const aiResult = await aiConversationSupport({ message: currentInput, userId: user.email });
-      const aiMessage: Message = {
-        id: Date.now() + 1,
+      const aiMessage: DisplayMessage = {
+        id: new Date().toISOString() + 'ai',
         text: aiResult.response,
         sender: "ai",
       };
       setMessages((prev) => [...prev, aiMessage]);
+      await addChatMessage({ userId: user.email, sender: 'ai', text: aiResult.response });
 
       // Check for affirmation
       const affirmationResult = await generateAffirmation({ userInput: currentInput });
       if (affirmationResult.affirmation) {
-        const affirmationMessage: Message = {
-          id: Date.now() + 2,
+        const affirmationMessage: DisplayMessage = {
+          id: new Date().toISOString() + 'affirmation',
           text: affirmationResult.affirmation,
           sender: "affirmation",
         };
+        // Not saving affirmations to history, they are ephemeral
         setMessages((prev) => [...prev, affirmationMessage]);
       }
     });
@@ -101,45 +121,51 @@ export function ChatInterface() {
       <div className="flex flex-1 flex-col rounded-lg border bg-card shadow-lg">
         <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
           <div className="space-y-6">
-            {messages.map((message) => (
-              <div
-                key={message.id}
-                className={cn(
-                  "flex items-start gap-3",
-                  message.sender === "user" ? "justify-end" : "justify-start"
-                )}
-              >
-                {message.sender !== "user" && (
-                  <Avatar className="h-9 w-9 border">
-                    <AvatarImage src="/ai-avatar.png" alt="AI" />
-                    <AvatarFallback>AI</AvatarFallback>
-                  </Avatar>
-                )}
-                {message.sender === "affirmation" ? (
-                  <div className="flex max-w-xs items-center gap-3 rounded-lg border-2 border-dashed border-primary bg-primary/10 p-3 text-sm">
-                    <Sparkles className="h-5 w-5 flex-shrink-0 text-primary" />
-                    <p className="font-medium text-primary-darker">{message.text}</p>
-                  </div>
-                ) : (
-                  <div
-                    className={cn(
-                      "max-w-md rounded-lg p-3 text-sm leading-relaxed",
-                      message.sender === "user"
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted"
-                    )}
-                  >
-                    {message.text}
-                  </div>
-                )}
-                {message.sender === "user" && user && (
-                  <Avatar className="h-9 w-9">
-                    <AvatarImage src={`https://api.dicebear.com/8.x/initials/svg?seed=${user?.name}`} alt={user.name} />
-                    <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-                  </Avatar>
-                )}
+            {isLoadingHistory ? (
+              <div className="flex justify-center items-center h-full">
+                <Loader2 className="h-8 w-8 animate-spin text-primary"/>
               </div>
-            ))}
+            ) : (
+              messages.map((message) => (
+                <div
+                  key={message.id}
+                  className={cn(
+                    "flex items-start gap-3",
+                    message.sender === "user" ? "justify-end" : "justify-start"
+                  )}
+                >
+                  {message.sender !== "user" && (
+                    <Avatar className="h-9 w-9 border">
+                      <AvatarImage src="/ai-avatar.png" alt="AI" />
+                      <AvatarFallback>AI</AvatarFallback>
+                    </Avatar>
+                  )}
+                  {message.sender === "affirmation" ? (
+                    <div className="flex max-w-xs items-center gap-3 rounded-lg border-2 border-dashed border-primary bg-primary/10 p-3 text-sm">
+                      <Sparkles className="h-5 w-5 flex-shrink-0 text-primary" />
+                      <p className="font-medium text-primary-darker">{message.text}</p>
+                    </div>
+                  ) : (
+                    <div
+                      className={cn(
+                        "max-w-md rounded-lg p-3 text-sm leading-relaxed",
+                        message.sender === "user"
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted"
+                      )}
+                    >
+                      {message.text}
+                    </div>
+                  )}
+                  {message.sender === "user" && user && (
+                    <Avatar className="h-9 w-9">
+                      <AvatarImage src={`https://api.dicebear.com/8.x/initials/svg?seed=${user?.name}`} alt={user.name} />
+                      <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                    </Avatar>
+                  )}
+                </div>
+              ))
+            )}
             {isPending && (
               <div className="flex items-start gap-3 justify-start">
                 <Avatar className="h-9 w-9 border">
@@ -161,14 +187,14 @@ export function ChatInterface() {
               onKeyPress={(e) => e.key === "Enter" && !isPending && handleSend()}
               placeholder="Type your message..."
               className="pr-12"
-              disabled={isPending}
+              disabled={isPending || isLoadingHistory}
             />
             <Button
               type="submit"
               size="icon"
               className="absolute right-1.5 top-1/2 -translate-y-1/2"
               onClick={handleSend}
-              disabled={isPending || !input.trim()}
+              disabled={isPending || !input.trim() || isLoadingHistory}
             >
               {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </Button>

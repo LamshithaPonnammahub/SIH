@@ -1,38 +1,38 @@
 
 /**
- * @fileOverview A service for managing chat history.
+ * @fileOverview A service for managing chat history in Firestore.
  *
- * This is a mock implementation that stores chat history in memory.
- * In a real-world application, this would be replaced with a proper database
- * like Firestore, PostgreSQL, etc.
- *
- * - addChatMessage: Adds a message to a user's chat history.
+ * - addChatMessage: Adds a message to a user's chat history subcollection.
  * - getChatHistory: Retrieves the chat history for a user.
  * - clearChatHistory: Clears the chat history for a user.
  * - ChatMessage: The type definition for a single chat message.
  */
 
+import { db } from '@/lib/firebase';
+import {
+  collection,
+  addDoc,
+  getDocs,
+  query,
+  orderBy,
+  Timestamp,
+  writeBatch,
+} from 'firebase/firestore';
+
 export type ChatMessage = {
   sender: 'user' | 'ai';
   text: string;
-  timestamp?: number;
+  timestamp: Timestamp;
 };
-
-type ChatHistory = {
-  [userId: string]: ChatMessage[];
-};
-
-// In-memory store for chat histories. User ID is the key.
-const chatHistories: ChatHistory = {};
 
 /**
- * Adds a chat message to the user's history.
+ * Adds a chat message to the user's history in Firestore.
  * @param {object} params - The parameters for adding a message.
  * @param {string} params.userId - The ID of the user.
  * @param {ChatMessage['sender']} params.sender - The sender of the message ('user' or 'ai').
  * @param {string} params.text - The content of the message.
  */
-export function addChatMessage({
+export async function addChatMessage({
   userId,
   sender,
   text,
@@ -40,32 +40,44 @@ export function addChatMessage({
   userId: string;
   sender: ChatMessage['sender'];
   text: string;
-}): void {
-  if (!chatHistories[userId]) {
-    chatHistories[userId] = [];
-  }
-  chatHistories[userId].push({
+}): Promise<void> {
+  const messagesColRef = collection(db, 'users', userId, 'chatHistory');
+  await addDoc(messagesColRef, {
     sender,
     text,
-    timestamp: Date.now(),
+    timestamp: Timestamp.now(),
   });
 }
 
 /**
- * Retrieves the entire chat history for a specific user.
+ * Retrieves the entire chat history for a specific user from Firestore.
  * @param {string} userId - The ID of the user.
- * @returns {ChatMessage[]} The chat history, or an empty array if none exists.
+ * @returns {Promise<ChatMessage[]>} The chat history, sorted by timestamp.
  */
-export function getChatHistory(userId: string): ChatMessage[] {
-  return chatHistories[userId] || [];
+export async function getChatHistory(userId: string): Promise<ChatMessage[]> {
+  const messagesColRef = collection(db, 'users', userId, 'chatHistory');
+  const q = query(messagesColRef, orderBy('timestamp', 'asc'));
+  const querySnapshot = await getDocs(q);
+
+  return querySnapshot.docs.map(doc => doc.data() as ChatMessage);
 }
 
 /**
- * Clears the chat history for a specific user.
+ * Clears the chat history for a specific user in Firestore.
  * @param {string} userId - The ID of the user.
  */
-export function clearChatHistory(userId: string): void {
-  if (chatHistories[userId]) {
-    chatHistories[userId] = [];
+export async function clearChatHistory(userId: string): Promise<void> {
+  const messagesColRef = collection(db, 'users', userId, 'chatHistory');
+  const querySnapshot = await getDocs(messagesColRef);
+  
+  if (querySnapshot.empty) {
+    return;
   }
+
+  const batch = writeBatch(db);
+  querySnapshot.docs.forEach(doc => {
+    batch.delete(doc.ref);
+  });
+
+  await batch.commit();
 }

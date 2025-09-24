@@ -2,10 +2,11 @@
 "use client";
 
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
+import { createUserProfile, getUserProfile } from '@/services/user-service';
 
 type User = {
   name: string;
-  email: string;
+  email: string; // Using email as a stable unique ID
 };
 
 export type AuthContextType = {
@@ -27,27 +28,51 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      const storedUser = localStorage.getItem('welltrack-user');
-      const storedOnboarding = localStorage.getItem('welltrack-onboarding');
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
-        setIsAuthenticated(true);
+    const checkUser = async () => {
+      try {
+        const storedUser = localStorage.getItem('welltrack-user');
+        if (storedUser) {
+          const parsedUser: User = JSON.parse(storedUser);
+          setUser(parsedUser);
+          setIsAuthenticated(true);
+
+          // Check onboarding status from Firestore
+          const userProfile = await getUserProfile(parsedUser.email);
+          if (userProfile?.major) { // 'major' is a good indicator of a completed profile
+            setOnboardingComplete(true);
+            localStorage.setItem('welltrack-onboarding', JSON.stringify(true));
+          }
+        }
+      } catch (error) {
+        console.error("Failed to parse auth data", error);
+        // Clear potentially corrupted data
+        localStorage.removeItem('welltrack-user');
+        localStorage.removeItem('welltrack-onboarding');
+      } finally {
+        setLoading(false);
       }
-      if (storedOnboarding) {
-        setOnboardingComplete(JSON.parse(storedOnboarding));
-      }
-    } catch (error) {
-      console.error("Failed to parse auth data from localStorage", error);
-    } finally {
-      setLoading(false);
-    }
+    };
+    checkUser();
   }, []);
 
-  const login = (userData: User) => {
+  const login = async (userData: User) => {
+    // Use email as the UID for simplicity in this demo
+    const uid = userData.email;
+    
+    // Check if user profile exists in Firestore
+    let userProfile = await getUserProfile(uid);
+    if (!userProfile) {
+      // If not, create a new profile
+      await createUserProfile(uid, { email: userData.email, name: userData.name });
+    }
+
     localStorage.setItem('welltrack-user', JSON.stringify(userData));
     setUser(userData);
     setIsAuthenticated(true);
+    
+    // Reset onboarding state on new login
+    setOnboardingComplete(false);
+    localStorage.removeItem('welltrack-onboarding');
   };
 
   const logout = () => {
