@@ -1,3 +1,4 @@
+
 # Wellwisher AI
 
 Wellwisher AI is a digital mental health and psychological support system for students in higher education. It provides an AI-Powered Chat Assistant, wellness reminders, a mood dashboard, and an emergency panic alert system.

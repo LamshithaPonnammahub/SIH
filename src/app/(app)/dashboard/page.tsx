@@ -1,3 +1,4 @@
+
 import { AppLayout } from "@/components/app-layout";
 import { MoodChart } from "@/components/dashboard/mood-chart";
 import { WellnessReminders } from "@/components/dashboard/wellness-reminders";

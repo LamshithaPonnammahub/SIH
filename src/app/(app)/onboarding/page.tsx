@@ -1,3 +1,4 @@
+
 import { AppLayout } from "@/components/app-layout";
 import { OnboardingForm } from "@/components/onboarding/onboarding-form";
 
